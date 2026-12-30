@@ -2,9 +2,10 @@ import { maskedGraph, selection } from '../workflows/masked-edit.mjs';
 import { composeZImage, zImage, zImageAvailable } from '../workflows/z-image.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { randomInt, randomUUID } from 'node:crypto';
-import { json, request, comfyOrigin as base } from '../transport.mjs';
+import { json, request, getComfyOrigin } from '../transport.mjs';
 
 export async function inventory() {
+  const base = getComfyOrigin();
   try {
     const [stats, info] = await Promise.all(['/system_stats','/object_info/CheckpointLoaderSimple'].map(path => request(base + path, {}, 3500)));
     const choices = info.CheckpointLoaderSimple.input.required.ckpt_name;
@@ -49,6 +50,7 @@ function imageGraph({ model, prompt, width, height, seed, strength, quality }, u
 }
 
 async function generate(input, pause) {
+  const base = getComfyOrigin();
   const mask = selection(input);
   let uploaded, region;
   if (input.image) {

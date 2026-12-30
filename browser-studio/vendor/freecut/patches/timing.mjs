@@ -10,6 +10,7 @@ export default function timing() {
     transform(source, id) {
       // Vite serves a URL wrapper for ?worker&url. Patch only the worklet itself.
       if (/[?&](?:worker|sharedworker|url|raw)\b/.test(id)) return
+      source = source.replace(/\r\n/g, '\n')
       const path = id.split('?')[0]
       if (path.endsWith('/signalsmith-stretch/SignalsmithStretch.mjs')) {
         const start = source.indexOf('var SignalsmithStretch =')

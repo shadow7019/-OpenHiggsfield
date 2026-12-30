@@ -1,0 +1,20 @@
+{
+  "name": "openhiggsfield-package",
+  "version": "1.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Self-contained OpenHiggsfield launcher and packaging workspace.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node bootstrap.mjs",
+    "start:provider": "node bootstrap.mjs --with-provider",
+    "setup": "node bootstrap.mjs --setup-only",
+    "doctor": "node bootstrap.mjs --check",
+    "build:package": "node scripts/build-package.mjs",
+    "test": "npm test --prefix runtime",
+    "test:runtime": "npm test --prefix runtime"
+  }
+}

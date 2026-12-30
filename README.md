@@ -48,6 +48,10 @@ We made these pictures with [ImagineArt](https://www.imagine.art/) from our own 
 
 ## Quick start
 
+**One-click launcher (recommended)** · Download or unzip the package and open **`Start OpenHiggsfield.cmd`** (Windows) or **`Start OpenHiggsfield.sh`** (macOS / Linux). No terminal commands are required. On first run it automatically creates your local `.env` file, installs any missing dependencies, prepares the studio, and opens it in your browser. Requires only Node.js 22.18 or newer from [nodejs.org](https://nodejs.org/).
+
+To run diagnostics without launching, run `npm run doctor`. To create a self-contained distributable ZIP archive, run `npm run build:package`.
+
 **In the browser** · Open [Moments](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments) and choose **Use sample** on an empty timeline. Drag the ends of an effect to change its timing. Compare **Original** and **Edited**, then choose **Export** to download the movie.
 
 Projects stay in this browser. To keep the cuts and source media together, choose **Edits → Share or import timeline → Save editable timeline**.

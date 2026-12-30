@@ -14,6 +14,7 @@ export default function studio() {
     enforce: 'pre',
     transform(source, id) {
       if (!id.includes('/vendor/freecut/src/')) return
+      source = source.replace(/\r\n/g, '\n')
       const path = id.split('?')[0]
       if (path.endsWith('/index.css')) {
         return source.replace("@import 'tailwindcss';", "@import 'tailwindcss' source('./');")

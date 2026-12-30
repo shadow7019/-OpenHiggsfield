@@ -2,9 +2,9 @@ import { zImage } from './workflows/z-image.mjs';
 import { installPack } from './pack-install.mjs';
 import { download } from './adapters/huggingface.mjs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stat, link, rm, open } from 'node:fs/promises';
+import { stat, link, rm, open, readFile } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 export { hardware } from './adapters/hardware.mjs';
@@ -25,11 +25,29 @@ export const catalog = [
   zImage
 ];
 
-export async function checkpointDir() {
-  const homes = process.env.COMFYUI_DIR ? [process.env.COMFYUI_DIR] : [
+export async function checkpointDir(env = process.env) {
+  if (env.COMFYUI_DIR) {
+    const path = join(env.COMFYUI_DIR, 'models', 'checkpoints');
+    return (await stat(path).then(s => s.isDirectory(), () => false)) ? path : null;
+  }
+  const homes = [
     join(homedir(), 'ComfyUI'), join(homedir(), 'Documents', 'ComfyUI'), join(process.cwd(), 'ComfyUI'),
     fileURLToPath(new URL('./.local/ComfyUI', import.meta.url))
   ];
+  const configRoot =
+    process.platform === 'win32'
+      ? env.APPDATA
+      : process.platform === 'darwin'
+        ? join(homedir(), 'Library', 'Application Support')
+        : env.XDG_CONFIG_HOME || join(homedir(), '.config');
+  if (configRoot) {
+    try {
+      const config = JSON.parse(await readFile(join(configRoot, 'ComfyUI', 'config.json'), 'utf8'));
+      if (typeof config.basePath === 'string' && isAbsolute(config.basePath)) homes.unshift(config.basePath);
+    } catch {
+      /* ComfyUI Desktop config may not exist on manual installs. */
+    }
+  }
   for (const home of homes) {
     const path = join(home, 'models', 'checkpoints');
     if (await stat(path).then(s => s.isDirectory(), () => false)) return path;

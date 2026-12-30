@@ -170,7 +170,7 @@ export default function offline() {
     transform(source, id) {
       const file = id.split('/vendor/freecut/src/')[1]?.split('?')[0]
       if (!file) return
-      let code = source
+      let code = source.replace(/\r\n/g, '\n')
       for (const [pattern, replacement = ''] of edits[file] ?? []) {
         const next = code.replace(pattern, replacement)
         if (next === code) this.error(`Offline editor patch no longer matches ${file}: ${pattern}`)

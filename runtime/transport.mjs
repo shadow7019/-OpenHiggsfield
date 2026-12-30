@@ -1,8 +1,11 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
-const comfy = new URL(process.env.COMFYUI_URL || 'http://127.0.0.1:8188');
-if (!['localhost','127.0.0.1','[::1]'].includes(comfy.hostname) || comfy.protocol !== 'http:') throw Error('COMFYUI_URL must be a local HTTP address.');
-export const comfyOrigin = comfy.origin;
+export function getComfyOrigin(env = process.env) {
+  const comfy = new URL(env.COMFYUI_URL || 'http://127.0.0.1:8188');
+  if (!['localhost','127.0.0.1','[::1]'].includes(comfy.hostname) || comfy.protocol !== 'http:') throw Error('COMFYUI_URL must be a local HTTP address.');
+  return comfy.origin;
+}
+export const comfyOrigin = getComfyOrigin();
 
 export const json = body => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 export async function request(url, options = {}, ms = 30000) {

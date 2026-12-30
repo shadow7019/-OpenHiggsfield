@@ -6,6 +6,16 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Self-contained launcher & connection fixes (1.0.1)
+
+- Added a zero-dependency unified entry point (`bootstrap.mjs`) and one-click OS launchers (`Start OpenHiggsfield.cmd` and `Start OpenHiggsfield.sh`) that automatically verify Node.js, create `.env` from `.env.example`, install missing dependencies with retries and partial-install cleanup, build the web studio when needed, and launch the app.
+- Fixed stale ComfyUI origin caching in `runtime/transport.mjs`, `runtime/providers.mjs`, and `runtime/adapters/comfyui.mjs` via dynamic `getComfyOrigin()` so late-discovered ComfyUI Desktop ports (e.g., `8000`) connect reliably.
+- Updated `runtime/models.mjs` `checkpointDir()` to check ComfyUI Desktop's `config.json` automatically when `COMFYUI_DIR` is not set.
+- Normalized the ImagineArt environment variable mismatch (`IMAGINE_API_KEY` ↔ `IMAGINEART_API_KEY`) in `bootstrap.mjs` and `runtime/launch.mjs`.
+- Added opt-in automatic port fallback (`autoPort`) in `runtime/launch.mjs` when port `4934` is already in use.
+- Added `scripts/build-package.mjs` and root `package.json` to verify licenses and output a self-contained ZIP archive with SHA-256 checksums (`dist/OpenHiggsfield-1.0.1-self-contained.zip`).
+- Fixed Windows CRLF build failures in `browser-studio/vendor/freecut/patches/{studio,offline,timing}.mjs` by normalizing line endings before applying Vite transform patches.
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.

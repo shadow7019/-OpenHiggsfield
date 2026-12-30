@@ -224,7 +224,7 @@ export function serve({ directory, html, token, origin, comfyOrigin, modelDirect
   })
 }
 
-export async function launch({ localPort = port, withProvider = false } = {}) {
+export async function launch({ localPort = port, withProvider = false, autoPort = false } = {}) {
   const { providerStart, sessionEnvironment } = await import('./provider-prompt.mjs')
   const choice = withProvider ? await providerStart() : undefined
   if (withProvider && !choice) return
@@ -240,10 +240,15 @@ export async function launch({ localPort = port, withProvider = false } = {}) {
   const { checkpointDir } = await import('./models.mjs')
   const checkpoints = await checkpointDir()
   const { runner } = await import('./server.mjs')
-  const { comfyOrigin } = await import('./transport.mjs')
+  const { getComfyOrigin } = await import('./transport.mjs')
+  const comfyOrigin = getComfyOrigin()
   const token = randomBytes(32).toString('base64url')
   const { keys } = await import('./providers.mjs')
-  const env = sessionEnvironment(process.env, choice, keys)
+  const baseEnv = { ...process.env }
+  if (!baseEnv.IMAGINEART_API_KEY && baseEnv.IMAGINE_API_KEY) {
+    baseEnv.IMAGINEART_API_KEY = baseEnv.IMAGINE_API_KEY
+  }
+  const env = sessionEnvironment(baseEnv, choice, keys)
   const api = runner(token, { desktop, env, preferredProvider: choice?.provider })
   api.listen(0, host)
   await once(api, 'listening')
@@ -256,8 +261,18 @@ export async function launch({ localPort = port, withProvider = false } = {}) {
       comfyOrigin,
       modelDirectory: checkpoints && join(checkpoints, '..'),
     })
-    ui.listen(localPort, host)
-    await once(ui, 'listening')
+    try {
+      ui.listen(localPort, host)
+      await once(ui, 'listening')
+    } catch (error) {
+      if (autoPort && error?.code === 'EADDRINUSE' && localPort !== 0) {
+        console.warn(`Port ${localPort} is already in use; selecting an available local port...`)
+        ui.listen(0, host)
+        await once(ui, 'listening')
+      } else {
+        throw error
+      }
+    }
     const url = 'http://' + host + ':' + ui.address().port + '/'
     desktop.origin = () => new URL(url).origin
     console.log(
