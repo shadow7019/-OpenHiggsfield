@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@hookform/resolvers": "5.2.2",
+    "@hookform/resolvers": "7.0.29",
     "@lottiefiles/dotlottie-web": "0.76.0",
     "@mediabunny/prores": "1.54.0",
     "@radix-ui/react-accordion": "1.2.12",
