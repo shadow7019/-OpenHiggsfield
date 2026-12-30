@@ -36,13 +36,13 @@
     "nbtify": "2.2.0",
     "parse5": "8.1.1",
     "pdf-lib": "1.17.1",
-    "playcanvas": "2.24.4",
+    "playcanvas": "2.25.0",
     "pocketbase": "0.29.0",
     "react": "^19.3.1",
     "react-compare-slider": "4.0.0",
     "react-dom": "^19.3.1",
     "three": "0.188.0",
-    "y-websocket": "3.0.0",
+    "y-websocket": "3.1.0",
     "yjs": "13.6.33"
   }
 }
